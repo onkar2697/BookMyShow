@@ -92,6 +92,8 @@ public class BookingService {
             Long userId,
             List<Long> seatIds) {
 
+        LocalDateTime now = LocalDateTime.now();
+
         for (Long seatId : seatIds) {
 
             // Check whether the seat is already booked
@@ -109,14 +111,14 @@ public class BookingService {
                 );
             }
 
-            // Check whether another user currently holds the lock
+            // Check whether another user holds an active lock
             List<SeatLock> activeLocks =
                     seatLockRepository
                             .findAllByShowIdAndSeatIdAndStatusAndExpiresAtAfter(
                                     showId,
                                     seatId,
                                     SeatLockStatus.LOCKED,
-                                    LocalDateTime.now()
+                                    now
                             );
 
             boolean lockedByAnotherUser = activeLocks.stream()
