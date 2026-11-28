@@ -136,16 +136,28 @@ public class BookingService {
     private void createSeatLocks(
             Long showId,
             Long userId,
+            Long bookingId,
             List<Long> seatIds) {
 
         LocalDateTime now = LocalDateTime.now();
 
         for (Long seatId : seatIds) {
 
-            SeatLock seatLock = new SeatLock();
+            SeatLock seatLock =
+                    seatLockRepository
+                            .findByShowIdAndSeatIdAndUserIdAndStatusAndExpiresAtAfter(
+                                    showId,
+                                    seatId,
+                                    userId,
+                                    SeatLockStatus.LOCKED,
+                                    now
+                            )
+                            .orElseGet(SeatLock::new);
+
             seatLock.setShowId(showId);
             seatLock.setSeatId(seatId);
             seatLock.setUserId(userId);
+            seatLock.setBookingId(bookingId);
             seatLock.setStatus(SeatLockStatus.LOCKED);
             seatLock.setLockedAt(now);
             seatLock.setExpiresAt(now.plusMinutes(5));
@@ -154,13 +166,13 @@ public class BookingService {
         }
     }
 
-    // Create booking
+    //Create booking
     @Transactional
     public BookingResponse createBooking(
             BookingRequest request,
             Map<Long, BigDecimal> seatPrices) {
 
-        // Validate duplicate seats
+        //check duplicate seats
         validateDuplicateSeats(request.getSeatIds());
 
         UserResponse user = userClient.getUserById(request.getUserId());
@@ -197,13 +209,6 @@ public class BookingService {
                 request.getSeatIds()
         );
 
-        //Create seat locks
-        createSeatLocks(
-                request.getShowId(),
-                request.getUserId(),
-                request.getSeatIds()
-        );
-
         //Create booking
         Booking booking = new Booking();
         booking.setBookingReference(UUID.randomUUID().toString());
@@ -211,7 +216,7 @@ public class BookingService {
         booking.setShowId(request.getShowId());
         booking.setStatus(BookingStatus.PENDING);
 
-        // Create booking seats and calculate total
+        //Create booking seats and calculate total
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         for (Long seatId : request.getSeatIds()) {
@@ -228,13 +233,20 @@ public class BookingService {
             totalAmount = totalAmount.add(price);
         }
 
-        // 7. Set total amount
+        //total amount
         booking.setTotalAmount(totalAmount);
 
-        // 8. Save booking
+        //Save the booking
         Booking savedBooking = bookingRepository.save(booking);
 
-        // 9. Return response
+        // Create seat locks which is associated with this booking
+        createSeatLocks(
+                request.getShowId(),
+                request.getUserId(),
+                savedBooking.getId(),
+                request.getSeatIds()
+        );
+
         return bookingMapper.toBookingResponse(savedBooking);
     }
 }
