@@ -10,7 +10,15 @@ import org.example.bookmyshow.bookingservice.enums.SeatLockStatus;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "seat_locks")
+@Table(
+        name = "seat_locks",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_show_seat",
+                        columnNames = {"show_id", "seat_id"}
+                )
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
