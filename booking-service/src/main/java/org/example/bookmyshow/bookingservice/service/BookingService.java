@@ -143,16 +143,20 @@ public class BookingService {
 
         for (Long seatId : seatIds) {
 
-            SeatLock seatLock =
-                    seatLockRepository
-                            .findByShowIdAndSeatIdAndUserIdAndStatusAndExpiresAtAfter(
-                                    showId,
-                                    seatId,
-                                    userId,
-                                    SeatLockStatus.LOCKED,
-                                    now
-                            )
-                            .orElseGet(SeatLock::new);
+            SeatLock seatLock = seatLockRepository
+                    .findByShowIdAndSeatIdForUpdate(showId, seatId)
+                    .orElseGet(SeatLock::new);
+
+            // Existing active lock belongs to another user
+            if (seatLock.getId() != null
+                    && seatLock.getStatus() == SeatLockStatus.LOCKED
+                    && seatLock.getExpiresAt().isAfter(now)
+                    && !seatLock.getUserId().equals(userId)) {
+
+                throw new SeatLockedException(
+                        "Seat " + seatId + " is currently locked by another user"
+                );
+            }
 
             seatLock.setShowId(showId);
             seatLock.setSeatId(seatId);

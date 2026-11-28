@@ -53,12 +53,21 @@ public class SeatLock {
     private SeatLockStatus status;
 
     @PrePersist
-    public void onCreate() {
-        lockedAt = LocalDateTime.now();
-        expiresAt = lockedAt.plusMinutes(5);
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+
+        if (lockedAt == null) {
+            lockedAt = now;
+        }
+
+        if (expiresAt == null) {
+            expiresAt = lockedAt.plusMinutes(5);
+        }
 
         if (status == null) {
             status = SeatLockStatus.LOCKED;
         }
     }
+
+
 }
