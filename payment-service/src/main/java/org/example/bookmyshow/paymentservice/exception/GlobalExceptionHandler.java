@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
 
         return Map.of(
                 "timestamp", LocalDateTime.now(),
-                "status", message
+                "message", message
         );
     }
 }
