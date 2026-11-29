@@ -253,4 +253,81 @@ public class BookingService {
 
         return bookingMapper.toBookingResponse(savedBooking);
     }
+
+    // Confirm booking after successful payment
+    @Transactional
+    public BookingResponse confirmBooking(Long bookingId) {
+
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new BookingNotFoundException(
+                                "Booking not found with id: " + bookingId
+                        ));
+
+        // Make the operation safe for repeated confirmation calls
+        if (booking.getStatus() == BookingStatus.CONFIRMED) {
+            return bookingMapper.toBookingResponse(booking);
+        }
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingRequestException(
+                    "Only pending bookings can be confirmed"
+            );
+        }
+
+        // Update booking status
+        booking.setStatus(BookingStatus.CONFIRMED);
+
+        // Mark associated seat locks as BOOKED
+        List<SeatLock> seatLocks =
+                seatLockRepository.findAllByBookingId(bookingId);
+
+        for (SeatLock seatLock : seatLocks) {
+            seatLock.setStatus(SeatLockStatus.BOOKED);
+        }
+
+        bookingRepository.save(booking);
+
+        return bookingMapper.toBookingResponse(booking);
+    }
+
+
+    // Mark booking as failed after payment failure
+    @Transactional
+    public BookingResponse failBooking(Long bookingId) {
+
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new BookingNotFoundException(
+                                "Booking not found with id: " + bookingId
+                        ));
+
+        //repeated failure calls safe
+        if (booking.getStatus() == BookingStatus.FAILED) {
+            return bookingMapper.toBookingResponse(booking);
+        }
+
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingRequestException(
+                    "Only pending bookings can be marked as failed"
+            );
+        }
+
+        // Update booking status
+        booking.setStatus(BookingStatus.FAILED);
+
+        // Release associated seat locks
+        List<SeatLock> seatLocks =
+                seatLockRepository.findAllByBookingId(bookingId);
+
+        for (SeatLock seatLock : seatLocks) {
+            if (seatLock.getStatus() == SeatLockStatus.LOCKED) {
+                seatLock.setStatus(SeatLockStatus.RELEASED);
+            }
+        }
+
+        bookingRepository.save(booking);
+
+        return bookingMapper.toBookingResponse(booking);
+    }
 }
