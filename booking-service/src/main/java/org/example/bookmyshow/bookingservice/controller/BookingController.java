@@ -45,4 +45,25 @@ public class BookingController {
                 bookingService.getBookingsByUserId(userId, pageable)
         );
     }
+
+    // Confirm booking after successful payment
+    @PatchMapping("/{id}/confirm")
+    public ResponseEntity<BookingResponse> confirmBooking(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                bookingService.confirmBooking(id)
+        );
+    }
+
+
+    // Fail booking after unsuccessful payment
+    @PatchMapping("/{id}/fail")
+    public ResponseEntity<BookingResponse> failBooking(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                bookingService.failBooking(id)
+        );
+    }
 }
