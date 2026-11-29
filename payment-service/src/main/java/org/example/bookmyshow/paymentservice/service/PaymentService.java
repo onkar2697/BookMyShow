@@ -71,7 +71,7 @@ public class PaymentService {
             );
         }
 
-        // Return an existing pending payment rather than creating another
+        // Return an existing pending payment
         List<Payment> existingPayments =
                 paymentRepository.findAllByBookingId(request.getBookingId());
 
@@ -97,7 +97,7 @@ public class PaymentService {
         return processPayment(savedPayment);
     }
 
-    // Process payment using the selected processor
+    // Process payment using selected processor
     private PaymentResponse processPayment(Payment payment) {
 
         PaymentProcessor processor =
@@ -116,9 +116,8 @@ public class PaymentService {
 
         Payment updatedPayment = paymentRepository.save(payment);
 
-        // Update Booking Service
-        if (result.getStatus() == PaymentStatus.SUCCESS
-                || payment.getPaymentMethod().name().equals("COD")) {
+        // Update Booking Service based on payment result
+        if (result.getStatus() == PaymentStatus.SUCCESS) {
 
             bookingClient.confirmBooking(payment.getBookingId());
 
@@ -157,7 +156,7 @@ public class PaymentService {
         return paymentMapper.toPaymentResponse(payment);
     }
 
-    // Get all payments booking
+    // Get all payments for a booking
     @Transactional(readOnly = true)
     public List<PaymentResponse> getPaymentsByBookingId(Long bookingId) {
 

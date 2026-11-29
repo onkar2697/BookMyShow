@@ -13,7 +13,7 @@ public class PaymentProcessorFactory {
     private final UpiPaymentProcessor upiPaymentProcessor;
     private final CreditCardPaymentProcessor creditCardPaymentProcessor;
     private final DebitCardPaymentProcessor debitCardPaymentProcessor;
-    private final CashOnDeliveryProcessor cashOnDeliveryProcessor;
+    private final NetBankingProcessor netBankingProcessor;
 
     public PaymentProcessor getProcessor(PaymentMethod paymentMethod) {
 
@@ -21,10 +21,7 @@ public class PaymentProcessorFactory {
             case UPI -> upiPaymentProcessor;
             case CREDIT_CARD -> creditCardPaymentProcessor;
             case DEBIT_CARD -> debitCardPaymentProcessor;
-            case COD -> cashOnDeliveryProcessor;
-            default -> throw new InvalidPaymentRequestException(
-                    "Unsupported payment method"
-            );
+            case NET_BANKING -> netBankingProcessor;
         };
     }
 }

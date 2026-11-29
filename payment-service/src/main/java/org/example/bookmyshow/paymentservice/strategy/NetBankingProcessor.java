@@ -6,13 +6,18 @@ import org.example.bookmyshow.paymentservice.entity.Payment;
 import org.example.bookmyshow.paymentservice.enums.PaymentStatus;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
-public class CashOnDeliveryProcessor implements PaymentProcessor {
+public class NetBankingProcessor implements PaymentProcessor {
 
     @Override
     public PaymentResult process(Payment payment) {
 
-        // COD is not collected at booking time
-        return new PaymentResult(PaymentStatus.PENDING, null);
+        String transactionId = "NB-" + UUID.randomUUID();
+
+        // Simulated Net Banking payment
+        return new PaymentResult(PaymentStatus.SUCCESS, transactionId);
     }
 }
+
