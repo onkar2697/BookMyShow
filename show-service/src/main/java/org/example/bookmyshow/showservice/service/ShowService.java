@@ -1,7 +1,10 @@
-
 package org.example.bookmyshow.showservice.service;
 
 import lombok.RequiredArgsConstructor;
+import org.example.bookmyshow.showservice.client.MovieClient;
+import org.example.bookmyshow.showservice.client.TheatreClient;
+import org.example.bookmyshow.showservice.dto.MovieResponse;
+import org.example.bookmyshow.showservice.dto.ScreenResponse;
 import org.example.bookmyshow.showservice.dto.ShowRequest;
 import org.example.bookmyshow.showservice.dto.ShowResponse;
 import org.example.bookmyshow.showservice.entity.Show;
@@ -22,11 +25,38 @@ public class ShowService {
 
     private final ShowRepository showRepository;
     private final ShowMapper showMapper;
+    private final MovieClient movieClient;
+    private final TheatreClient theatreClient;
+
+
+    private ShowResponse toShowResponseWithDetails(Show show) {
+
+        // Map fields from Show
+        ShowResponse response = showMapper.toResponse(show);
+
+        // get movie details
+        MovieResponse movie = movieClient.getMovieById(show.getMovieId());
+
+        // get screen and theatre details
+        ScreenResponse screen = theatreClient.getScreenById(show.getScreenId());
+
+        // Add the information to response
+        response.setMovieTitle(movie.getTitle());
+        response.setScreenName(screen.getName());
+        response.setTheatreName(screen.getTheatreName());
+
+        return response;
+    }
 
     @Transactional
     public ShowResponse createShow(ShowRequest request) {
 
-        validateShowTimes(request.getStartTime(), request.getEndTime());
+        validateMovieAndScreen(request);
+
+        validateShowTimes(
+                request.getStartTime(),
+                request.getEndTime()
+        );
 
         validateScreenSchedule(
                 request.getScreenId(),
@@ -39,29 +69,77 @@ public class ShowService {
         Show show = showMapper.toEntity(request);
         Show savedShow = showRepository.save(show);
 
-        return showMapper.toResponse(savedShow);
+        return toShowResponseWithDetails(savedShow);
+    }
+
+    private void validateMovieAndScreen(ShowRequest request) {
+
+        // Validate movie through Movie Service
+        MovieResponse movie = movieClient.getMovieById(
+                request.getMovieId()
+        );
+
+        if (movie == null || movie.getId() == null) {
+            throw new ResourceNotFoundException(
+                    "Movie not found with id: " + request.getMovieId()
+            );
+        }
+
+        if ("ARCHIVED".equalsIgnoreCase(movie.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Cannot schedule a show for an archived movie"
+            );
+        }
+
+        // Validate screen through Theatre Service
+        ScreenResponse screen = theatreClient.getScreenById(
+                request.getScreenId()
+        );
+
+        if (screen == null || screen.getId() == null) {
+            throw new ResourceNotFoundException(
+                    "Screen not found with id: " + request.getScreenId()
+            );
+        }
+
+        if (!screen.isActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot schedule a show on an inactive screen"
+            );
+        }
+
+        // Validate requested screen type
+        if (screen.getScreenTypeId() == null ||
+                !screen.getScreenTypeId().equals(request.getScreenTypeId())) {
+
+            throw new IllegalArgumentException(
+                    "Screen type does not match the selected screen"
+            );
+        }
     }
 
     @Transactional(readOnly = true)
     public ShowResponse getShowById(Long id) {
 
         Show show = getShowEntity(id);
-        return showMapper.toResponse(show);
+
+        return toShowResponseWithDetails(show);
     }
 
     @Transactional(readOnly = true)
     public Page<ShowResponse> getAllShows(Pageable pageable) {
 
         return showRepository.findAll(pageable)
-                .map(showMapper::toResponse);
+                .map(this::toShowResponseWithDetails);
     }
 
     @Transactional(readOnly = true)
-    public Page<ShowResponse> getShowsByScreen(Long screenId, Pageable pageable) {
+    public Page<ShowResponse> getShowsByScreen(
+            Long screenId,
+            Pageable pageable) {
 
-        return showRepository.findAll(pageable)
-                .map(showMapper::toResponse)
-                .map(response -> response);
+        return showRepository.findByScreenId(screenId, pageable)
+                .map(this::toShowResponseWithDetails);
     }
 
     @Transactional
@@ -75,7 +153,12 @@ public class ShowService {
             );
         }
 
-        validateShowTimes(request.getStartTime(), request.getEndTime());
+        validateMovieAndScreen(request);
+
+        validateShowTimes(
+                request.getStartTime(),
+                request.getEndTime()
+        );
 
         validateScreenSchedule(
                 request.getScreenId(),
@@ -89,7 +172,7 @@ public class ShowService {
 
         Show updatedShow = showRepository.save(existingShow);
 
-        return showMapper.toResponse(updatedShow);
+        return toShowResponseWithDetails(updatedShow);
     }
 
     @Transactional
@@ -105,7 +188,7 @@ public class ShowService {
 
         show.setStatus(ShowStatus.CANCELLED);
 
-        return showMapper.toResponse(showRepository.save(show));
+        return toShowResponseWithDetails(showRepository.save(show));
     }
 
     @Transactional
@@ -121,18 +204,22 @@ public class ShowService {
 
         show.setStatus(ShowStatus.COMPLETED);
 
-        return showMapper.toResponse(showRepository.save(show));
+        return toShowResponseWithDetails(showRepository.save(show));
     }
 
     private Show getShowEntity(Long id) {
 
         return showRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Show not found with id: " + id)
+                        new ResourceNotFoundException(
+                                "Show not found with id: " + id
+                        )
                 );
     }
 
-    private void validateShowTimes(LocalDateTime startTime, LocalDateTime endTime) {
+    private void validateShowTimes(
+            LocalDateTime startTime,
+            LocalDateTime endTime) {
 
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException(
@@ -146,8 +233,7 @@ public class ShowService {
             LocalDateTime newStart,
             LocalDateTime newEnd,
             Integer newBuffer,
-            Long excludeShowId
-    ) {
+            Long excludeShowId) {
 
         var scheduledShows = showRepository.findByScreenIdAndStatus(
                 screenId,
@@ -156,12 +242,15 @@ public class ShowService {
 
         for (Show existing : scheduledShows) {
 
-            if (excludeShowId != null && existing.getId().equals(excludeShowId)) {
+            if (excludeShowId != null &&
+                    existing.getId().equals(excludeShowId)) {
                 continue;
             }
 
             LocalDateTime existingEndWithBuffer =
-                    existing.getEndTime().plusMinutes(existing.getBufferMinutes());
+                    existing.getEndTime().plusMinutes(
+                            existing.getBufferMinutes()
+                    );
 
             LocalDateTime newEndWithBuffer =
                     newEnd.plusMinutes(newBuffer);

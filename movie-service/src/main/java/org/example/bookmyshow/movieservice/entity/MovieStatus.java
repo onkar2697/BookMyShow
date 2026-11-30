@@ -4,6 +4,4 @@ public enum MovieStatus {
     UPCOMING,
     RELEASED,
     ARCHIVED;
-
-
 }
