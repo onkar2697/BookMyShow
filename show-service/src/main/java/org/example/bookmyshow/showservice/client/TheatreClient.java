@@ -1,4 +1,13 @@
 package org.example.bookmyshow.showservice.client;
 
-public class TheatreClient {
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+@FeignClient(name = "theatre-service")
+public interface TheatreClient {
+
+    @GetMapping("/screens/{id}")
+    ScreenResponse getScreenById(@PathVariable("id") Long id);
 }
