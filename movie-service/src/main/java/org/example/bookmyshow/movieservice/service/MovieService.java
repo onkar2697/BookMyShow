@@ -26,12 +26,14 @@ public class MovieService {
         this.movieMapper = movieMapper;
     }
 
+    //Get All Movies by Pagination
     @Transactional(readOnly = true)
     public Page<MovieResponseDTO> findAllByPageable(Pageable pageable){
 
         return movieRepository.findAll(pageable).map(movieMapper::toDTO);
     }
 
+    //Get All Movies by ID
     @Transactional(readOnly = true)
     public MovieResponseDTO findById(long id) {
 
@@ -41,6 +43,7 @@ public class MovieService {
         return movieMapper.toDTO(movie);
     }
 
+    //Create Movie
     @Transactional
     public MovieResponseDTO createMovie(MovieRequestDTO request) {
 
@@ -49,6 +52,7 @@ public class MovieService {
         return movieMapper.toDTO(savedMovie);
     }
 
+    //Update Movie
     @Transactional
     public MovieResponseDTO updateMovie(long id, MovieUpdateDTO request) {
         Movie movie = movieRepository.findById(id)
@@ -60,6 +64,7 @@ public class MovieService {
 
     }
 
+    //Delete Movie
     @Transactional
     public void deleteMovie(long id) {
 
