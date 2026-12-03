@@ -27,6 +27,7 @@ public class SeatService {
     public final SeatTypeRepository seatTypeRepository;
     public final ScreenRepository screenRepository;
 
+    //Create Seat
     @Transactional
     public SeatResponseDTO createSeat(SeatRequestDTO dto) {
 
@@ -80,6 +81,7 @@ public class SeatService {
         return SeatMapper.toResponseDTO(savedSeat);
     }
 
+    //Get Seat by id
     @Transactional(readOnly = true)
     public SeatResponseDTO getSeatById(Long id) {
         Seat seat = seatRepository.findById(id)
@@ -90,11 +92,13 @@ public class SeatService {
         return SeatMapper.toResponseDTO(seat);
     }
 
+    //Get all Seat
     @Transactional(readOnly = true)
     public Page<SeatResponseDTO> getAllSeats(Pageable pageable){
         return seatRepository.findAll(pageable).map(SeatMapper::toResponseDTO);
     }
 
+    //Get Seat by Screen
     @Transactional(readOnly = true)
     public Page<SeatResponseDTO> getSeatsByScreen(Long screenId, Pageable pageable) {
 
@@ -109,6 +113,7 @@ public class SeatService {
                 .map(SeatMapper::toResponseDTO);
     }
 
+    //Get Seat
     @Transactional
     public SeatResponseDTO updateSeat(Long id, SeatRequestDTO dto) {
 
@@ -172,6 +177,7 @@ public class SeatService {
         return SeatMapper.toResponseDTO(seat);
     }
 
+    //Deactivate Seat
     @Transactional
     public void deactivateSeat(Long id) {
 

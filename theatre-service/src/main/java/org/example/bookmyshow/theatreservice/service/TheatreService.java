@@ -24,6 +24,7 @@ public class TheatreService {
     private final TheatreRepository theatreRepository;
     private final CityRepository cityRepository;
 
+    //Create theater
     @Transactional
     public TheatreResponseDTO createTheatre(TheatreRequestDTO dto) {
 
@@ -52,6 +53,7 @@ public class TheatreService {
         return TheatreMapper.toResponseDTO(savedTheatre);
     }
 
+    //Get theater by id
     @Transactional(readOnly = true)
     public TheatreResponseDTO getTheatreById(Long theatreId) {
 
@@ -64,6 +66,7 @@ public class TheatreService {
         return TheatreMapper.toResponseDTO(theatre);
     }
 
+    //Get All theater
     @Transactional(readOnly = true)
     public Page<TheatreResponseDTO> getAllTheatres(Pageable pageable) {
 
@@ -86,6 +89,7 @@ public class TheatreService {
                 .map(TheatreMapper::toResponseDTO);
     }
 
+    //Update theater
     @Transactional
     public TheatreResponseDTO updateTheatre(
             Long theatreId, TheatreUpdateDTO dto) {
@@ -118,6 +122,7 @@ public class TheatreService {
         return TheatreMapper.toResponseDTO(theatre);
     }
 
+    //deactivate theater
     @Transactional
     public void deactivateTheatre(Long theatreId) {
 

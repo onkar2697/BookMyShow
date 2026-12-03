@@ -20,7 +20,7 @@ public class ScreenTypeService {
 
     private final ScreenTypeRepository screenTypeRepository;
 
-
+    //Create screen type
     @Transactional
     public ScreenTypeResponseDTO createScreenType(ScreenTypeRequestDTO dto) {
 
@@ -38,6 +38,7 @@ public class ScreenTypeService {
         return ScreenTypeMapper.toResponseDTO(savedScreenType);
     }
 
+    //Get screen type id
     @Transactional(readOnly = true)
     public ScreenTypeResponseDTO getScreenTypeById(Long screenTypeId) {
 
@@ -50,11 +51,13 @@ public class ScreenTypeService {
         return ScreenTypeMapper.toResponseDTO(screenType);
     }
 
+    //get all screen type
     @Transactional(readOnly = true)
     public Page<ScreenTypeResponseDTO> getAllScreenTypes(Pageable pageable){
         return  screenTypeRepository.findAll(pageable).map(ScreenTypeMapper::toResponseDTO);
     }
 
+    //Update screen type
     @Transactional
     public ScreenTypeResponseDTO updateScreenType(
             Long screenTypeId, ScreenTypeRequestDTO dto) {
@@ -80,6 +83,7 @@ public class ScreenTypeService {
         return ScreenTypeMapper.toResponseDTO(screenType);
     }
 
+    //Deactivate screen type
     @Transactional
     public void deactivateScreenType(Long screenTypeId) {
 

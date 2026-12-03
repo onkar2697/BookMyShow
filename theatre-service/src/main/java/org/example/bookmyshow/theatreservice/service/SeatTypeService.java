@@ -20,6 +20,7 @@ public class SeatTypeService {
 
     private final SeatTypeRepository seatTypeRepository;
 
+    //Create Seat type
     @Transactional
     public SeatTypeResponseDTO createSeatType(SeatTypeRequestDTO dto) {
 
@@ -35,11 +36,13 @@ public class SeatTypeService {
         return SeatTypeMapper.toResponseDTO(savedSeatType);
     }
 
+    //Get all Seat type
     @Transactional(readOnly = true)
     public Page<SeatTypeResponseDTO> getAllSeatTypes(Pageable pageable) {
         return seatTypeRepository.findAll(pageable).map(SeatTypeMapper::toResponseDTO);
     }
 
+    //Get Seat type by id
     @Transactional(readOnly = true)
     public SeatTypeResponseDTO getSeatTypeById(Long id) {
         SeatType seatType = seatTypeRepository.findById(id)
@@ -51,6 +54,7 @@ public class SeatTypeService {
         return SeatTypeMapper.toResponseDTO(seatType);
     }
 
+    //Update Seat type
     @Transactional
     public SeatTypeResponseDTO updateSeatType(Long id, SeatTypeRequestDTO dto){
 
@@ -73,6 +77,7 @@ public class SeatTypeService {
         return SeatTypeMapper.toResponseDTO(seatType);
     }
 
+    //Deactivate Seat type
     @Transactional
     public void deactivateSeatType(Long id) {
         SeatType seatType = seatTypeRepository.findById(id)
