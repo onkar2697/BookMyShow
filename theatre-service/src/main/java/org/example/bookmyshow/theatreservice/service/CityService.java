@@ -21,6 +21,7 @@ public class CityService {
 
     private final CityRepository cityRepository;
 
+    //Create city
     @Transactional
     public CityResponseDTO createCity(CityRequestDTO dto) {
 
@@ -45,6 +46,7 @@ public class CityService {
         return CityMapper.toResponseDTO(savedCity);
     }
 
+    //get city by id
     @Transactional(readOnly = true)
     public CityResponseDTO getCityById(Long cityId) {
 
@@ -57,6 +59,7 @@ public class CityService {
         return CityMapper.toResponseDTO(city);
     }
 
+    //get all cities
     @Transactional(readOnly = true)
     public Page<CityResponseDTO> getAllCities(Pageable pageable) {
 
@@ -67,6 +70,7 @@ public class CityService {
         return  cityRepository.findAll(pageable).map(CityMapper::toResponseDTO);
     }
 
+    //Update cities
     @Transactional
     public CityResponseDTO updateCity(Long cityId, CityRequestDTO dto) {
 

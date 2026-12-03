@@ -27,6 +27,7 @@ public class ScreenService {
     private final ScreenRepository screenRepository;
     private final SeatRepository seatRepository;
 
+    //Create Screen
     @Transactional
     public ScreenResponseDTO createScreen(ScreenRequestDTO dto) {
 
@@ -72,6 +73,7 @@ public class ScreenService {
         return ScreenMapper.toResponseDTO(savedScreen);
     }
 
+    //get screen by Id
     @Transactional(readOnly = true)
     public ScreenResponseDTO getScreenById(Long screenId) {
 
@@ -84,12 +86,14 @@ public class ScreenService {
         return ScreenMapper.toResponseDTO(screen);
     }
 
+    //get all screens
     @Transactional(readOnly = true)  // get all screen
     public Page<ScreenResponseDTO> getAllScreens(Pageable pageable) {
         return screenRepository.findAll(pageable)
                 .map(ScreenMapper::toResponseDTO);
     }
 
+    //get screen by theatre
     @Transactional(readOnly = true)  //get the screen by theatreid
     public Page<ScreenResponseDTO> getScreensByTheatre(Long theatreId, Pageable pageable) {
 
@@ -104,6 +108,7 @@ public class ScreenService {
                 .map(ScreenMapper::toResponseDTO);
     }
 
+    //update screens
     @Transactional
     public ScreenResponseDTO updateScreen(
             Long screenId, ScreenRequestDTO dto) {
@@ -154,6 +159,7 @@ public class ScreenService {
         return ScreenMapper.toResponseDTO(screen);
     }
 
+    //deactivate screen
     @Transactional
     public void deactivateScreen(Long screenId) {
 
