@@ -1,12 +1,18 @@
 package org.example.bookmyshow.bookingservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.bookmyshow.bookingservice.dto.BookingRequest;
 import org.example.bookmyshow.bookingservice.dto.BookingResponse;
 import org.example.bookmyshow.bookingservice.service.BookingService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/bookings")
@@ -14,6 +20,15 @@ import org.springframework.web.bind.annotation.*;
 public class BookingController {
 
     private final BookingService bookingService;
+
+    // Create a new booking
+    @PostMapping
+    public ResponseEntity<BookingResponse> createBooking(
+            @Valid @RequestBody BookingRequest request,  Map<Long, BigDecimal> seatPrices) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(bookingService.createBooking(request,seatPrices));
+    }
 
     // Get booking by ID
     @GetMapping("/{id}")
