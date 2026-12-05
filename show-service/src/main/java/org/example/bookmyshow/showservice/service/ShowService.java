@@ -29,6 +29,7 @@ public class ShowService {
     private final TheatreClient theatreClient;
 
 
+    //get shows detail
     private ShowResponse toShowResponseWithDetails(Show show) {
 
         // Map fields from Show
@@ -48,6 +49,7 @@ public class ShowService {
         return response;
     }
 
+    //Create show
     @Transactional
     public ShowResponse createShow(ShowRequest request) {
 
@@ -72,6 +74,7 @@ public class ShowService {
         return toShowResponseWithDetails(savedShow);
     }
 
+    //Validate movie and screen to host show
     private void validateMovieAndScreen(ShowRequest request) {
 
         // Validate movie through Movie Service
@@ -118,6 +121,7 @@ public class ShowService {
         }
     }
 
+    //get show details by id
     @Transactional(readOnly = true)
     public ShowResponse getShowById(Long id) {
 
@@ -126,6 +130,7 @@ public class ShowService {
         return toShowResponseWithDetails(show);
     }
 
+    //get all shows
     @Transactional(readOnly = true)
     public Page<ShowResponse> getAllShows(Pageable pageable) {
 
@@ -133,6 +138,7 @@ public class ShowService {
                 .map(this::toShowResponseWithDetails);
     }
 
+    //get show details by screen
     @Transactional(readOnly = true)
     public Page<ShowResponse> getShowsByScreen(
             Long screenId,
@@ -142,6 +148,7 @@ public class ShowService {
                 .map(this::toShowResponseWithDetails);
     }
 
+    //Update show details
     @Transactional
     public ShowResponse updateShow(Long id, ShowRequest request) {
 
@@ -175,6 +182,7 @@ public class ShowService {
         return toShowResponseWithDetails(updatedShow);
     }
 
+    //Can//cel show
     @Transactional
     public ShowResponse cancelShow(Long id) {
 
@@ -190,6 +198,7 @@ public class ShowService {
 
         return toShowResponseWithDetails(showRepository.save(show));
     }
+
 
     @Transactional
     public ShowResponse completeShow(Long id) {
@@ -217,6 +226,7 @@ public class ShowService {
                 );
     }
 
+    //Validate show timing
     private void validateShowTimes(
             LocalDateTime startTime,
             LocalDateTime endTime) {
@@ -268,6 +278,7 @@ public class ShowService {
         }
     }
 
+    //Get show details by movies
     public Page<ShowResponse> getShowsByMovie(Long movieId, Pageable pageable) {
         return showRepository.findByMovieId(movieId, pageable)
                 .map(this::toShowResponseWithDetails);
