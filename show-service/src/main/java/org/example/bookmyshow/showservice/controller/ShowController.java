@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -84,5 +85,14 @@ public class ShowController {
     public ResponseEntity<ShowResponse> completeShow(@PathVariable Long id) {
 
         return ResponseEntity.ok(showService.completeShow(id));
+    }
+
+    @GetMapping("/movie/{movieId}")
+    public ResponseEntity<Page<ShowResponse>> getShowsByMovie(
+            @PathVariable Long movieId,
+            @PageableDefault(size = 10, sort = "startTime", direction = Sort.Direction.ASC)
+            Pageable pageable) {
+
+        return ResponseEntity.ok(showService.getShowsByMovie(movieId, pageable));
     }
 }

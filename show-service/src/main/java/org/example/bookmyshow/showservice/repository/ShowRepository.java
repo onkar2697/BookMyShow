@@ -14,4 +14,5 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
     List<Show> findByScreenIdAndStatus(Long screenId, ShowStatus status);
 
     Page<Show> findByScreenId(Long screenId, Pageable pageable);
+    Page<Show> findByMovieId(Long movieId, Pageable pageable);
 }

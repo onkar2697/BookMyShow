@@ -267,4 +267,9 @@ public class ShowService {
             }
         }
     }
+
+    public Page<ShowResponse> getShowsByMovie(Long movieId, Pageable pageable) {
+        return showRepository.findByMovieId(movieId, pageable)
+                .map(this::toShowResponseWithDetails);
+    }
 }
