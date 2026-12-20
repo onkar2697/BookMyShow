@@ -3,6 +3,8 @@ package org.example.bookmyshow.theatreservice.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 public class SeatResponseDTO {
@@ -18,4 +20,5 @@ public class SeatResponseDTO {
 
     private Long seatTypeId;
     private String seatType;
+    private BigDecimal basePrice;
 }

@@ -24,10 +24,10 @@ public class BookingController {
     // Create a new booking
     @PostMapping
     public ResponseEntity<BookingResponse> createBooking(
-            @Valid @RequestBody BookingRequest request,  Map<Long, BigDecimal> seatPrices) {
+            @Valid @RequestBody BookingRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(bookingService.createBooking(request,seatPrices));
+                .body(bookingService.createBooking(request));
     }
 
     // Get booking by ID
@@ -62,7 +62,7 @@ public class BookingController {
     }
 
     // Confirm booking after successful payment
-    @PatchMapping("/{id}/confirm")
+    @PostMapping("/{id}/confirm")
     public ResponseEntity<BookingResponse> confirmBooking(
             @PathVariable Long id) {
 
@@ -71,9 +71,8 @@ public class BookingController {
         );
     }
 
-
     // Fail booking after unsuccessful payment
-    @PatchMapping("/{id}/fail")
+    @PostMapping("/{id}/fail")
     public ResponseEntity<BookingResponse> failBooking(
             @PathVariable Long id) {
 

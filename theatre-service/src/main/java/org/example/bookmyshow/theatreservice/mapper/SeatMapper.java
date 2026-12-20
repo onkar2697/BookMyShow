@@ -35,6 +35,7 @@ public class SeatMapper {
         dto.setScreenName(seat.getScreen().getName());
         dto.setSeatTypeId(seat.getSeatType().getId());
         dto.setSeatType(seat.getSeatType().getDisplayName());
+        dto.setBasePrice(seat.getSeatType().getBasePrice());
         return dto;
     }
 

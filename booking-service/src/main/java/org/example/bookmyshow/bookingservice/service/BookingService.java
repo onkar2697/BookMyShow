@@ -3,11 +3,9 @@ package org.example.bookmyshow.bookingservice.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.bookmyshow.bookingservice.client.ShowClient;
+import org.example.bookmyshow.bookingservice.client.TheatreClient;
 import org.example.bookmyshow.bookingservice.client.UserClient;
-import org.example.bookmyshow.bookingservice.dto.BookingRequest;
-import org.example.bookmyshow.bookingservice.dto.BookingResponse;
-import org.example.bookmyshow.bookingservice.dto.ShowResponse;
-import org.example.bookmyshow.bookingservice.dto.UserResponse;
+import org.example.bookmyshow.bookingservice.dto.*;
 import org.example.bookmyshow.bookingservice.entity.Booking;
 import org.example.bookmyshow.bookingservice.entity.BookingSeat;
 import org.example.bookmyshow.bookingservice.entity.SeatLock;
@@ -29,9 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +39,7 @@ public class BookingService {
     private final SeatLockRepository seatLockRepository;
     private final ShowClient showClient;
     private final UserClient userClient;
+    private final TheatreClient theatreClient;
 
     // Get booking by ID
     @Transactional(readOnly = true)
@@ -172,14 +169,15 @@ public class BookingService {
 
     //Create booking
     @Transactional
-    public BookingResponse createBooking(
-            BookingRequest request,
-            Map<Long, BigDecimal> seatPrices) {
+    public BookingResponse createBooking(BookingRequest request) {
 
-        //check duplicate seats
+        // 1. Validate duplicate seats
         validateDuplicateSeats(request.getSeatIds());
 
+        // 2. Validate user
         UserResponse user = userClient.getUserById(request.getUserId());
+
+        // 3. Fetch show details
         ShowResponse show = showClient.getShowById(request.getShowId());
 
         if (!"SCHEDULED".equalsIgnoreCase(show.getStatus())) {
@@ -188,48 +186,35 @@ public class BookingService {
             );
         }
 
-        //Validate seat prices
-        if (seatPrices == null) {
-            throw new InvalidBookingRequestException(
-                    "Seat prices are required"
-            );
-        }
+        // 4. Fetch seat details and trusted prices
+        Map<Long, TheatreSeatResponse> seatDetails =
+                fetchRequestedSeats(show.getScreenId(), request.getSeatIds());
 
-        for (Long seatId : request.getSeatIds()) {
-
-            BigDecimal price = seatPrices.get(seatId);
-
-            if (price == null || price.signum() < 0) {
-                throw new InvalidBookingRequestException(
-                        "Invalid price for seat: " + seatId
-                );
-            }
-        }
-
-        //Check seat availability
+        // 5. Validate seat availability
         validateSeatAvailability(
                 request.getShowId(),
                 request.getUserId(),
                 request.getSeatIds()
         );
 
-        //Create booking
+        // 6. Create booking
         Booking booking = new Booking();
         booking.setBookingReference(UUID.randomUUID().toString());
         booking.setUserId(request.getUserId());
         booking.setShowId(request.getShowId());
         booking.setStatus(BookingStatus.PENDING);
 
-        //Create booking seats and calculate total
         BigDecimal totalAmount = BigDecimal.ZERO;
 
+        // 7. Create booking seats and calculate total
         for (Long seatId : request.getSeatIds()) {
 
-            BigDecimal price = seatPrices.get(seatId);
+            TheatreSeatResponse seat = seatDetails.get(seatId);
+            BigDecimal price = seat.getBasePrice();
 
             BookingSeat bookingSeat = new BookingSeat();
             bookingSeat.setSeatId(seatId);
-            bookingSeat.setSeatNumber(String.valueOf(seatId));
+            bookingSeat.setSeatNumber(seat.getSeatNumber());
             bookingSeat.setPrice(price);
 
             booking.addBookingSeat(bookingSeat);
@@ -237,13 +222,12 @@ public class BookingService {
             totalAmount = totalAmount.add(price);
         }
 
-        //total amount
         booking.setTotalAmount(totalAmount);
 
-        //Save the booking
+        // 8. Save booking
         Booking savedBooking = bookingRepository.save(booking);
 
-        // Create seat locks which is associated with this booking
+        // 9. Create seat locks
         createSeatLocks(
                 request.getShowId(),
                 request.getUserId(),
@@ -329,5 +313,69 @@ public class BookingService {
         bookingRepository.save(booking);
 
         return bookingMapper.toBookingResponse(booking);
+    }
+
+    private Map<Long, TheatreSeatResponse> fetchRequestedSeats(
+            Long screenId,
+            List<Long> requestedSeatIds) {
+
+        Map<Long, TheatreSeatResponse> seatMap = new HashMap<>();
+        Set<Long> requestedIds = new HashSet<>(requestedSeatIds);
+
+        int page = 0;
+        int totalPages;
+
+        do {
+            TheatreSeatPageResponse response =
+                    theatreClient.getSeatsByScreenId(screenId, page, 100);
+
+            if (response == null || response.getContent() == null) {
+                throw new InvalidBookingRequestException(
+                        "Unable to retrieve seats from Theatre Service"
+                );
+            }
+
+            for (TheatreSeatResponse seat : response.getContent()) {
+
+                if (!requestedIds.contains(seat.getId())) {
+                    continue;
+                }
+
+                if (!seat.isActive()) {
+                    throw new InvalidBookingRequestException(
+                            "Seat " + seat.getSeatNumber() + " is inactive"
+                    );
+                }
+
+                if (!screenId.equals(seat.getScreenId())) {
+                    throw new InvalidBookingRequestException(
+                            "Seat does not belong to the requested screen"
+                    );
+                }
+
+                if (seat.getBasePrice() == null
+                        || seat.getBasePrice().signum() <= 0) {
+                    throw new InvalidBookingRequestException(
+                            "Invalid price for seat: " + seat.getId()
+                    );
+                }
+
+                seatMap.put(seat.getId(), seat);
+            }
+
+            totalPages = response.getTotalPages();
+            page++;
+
+        } while (page < totalPages);
+
+        for (Long seatId : requestedSeatIds) {
+            if (!seatMap.containsKey(seatId)) {
+                throw new InvalidBookingRequestException(
+                        "Seat not found for this screen: " + seatId
+                );
+            }
+        }
+
+        return seatMap;
     }
 }
