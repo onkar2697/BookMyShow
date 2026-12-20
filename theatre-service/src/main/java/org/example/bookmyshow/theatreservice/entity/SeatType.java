@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -44,6 +45,9 @@ public class SeatType {
         createdAt = LocalDateTime.now();
         updatedAt = createdAt;
     }
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal basePrice;
 
     @PreUpdate
     protected void onUpdate() {
