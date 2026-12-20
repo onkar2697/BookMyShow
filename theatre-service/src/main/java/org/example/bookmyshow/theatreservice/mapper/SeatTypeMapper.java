@@ -13,6 +13,7 @@ public class SeatTypeMapper {
         seatType.setCode(dto.getCode());
         seatType.setDisplayName(dto.getDisplayName());
         seatType.setDescription(dto.getDescription());
+        seatType.setBasePrice(dto.getBasePrice());
         return seatType;
     }
 
@@ -23,6 +24,7 @@ public class SeatTypeMapper {
         dto.setDisplayName(seatType.getDisplayName());
         dto.setDescription(seatType.getDescription());
         dto.setActive(seatType.isActive());
+        dto.setBasePrice(seatType.getBasePrice());
         return dto;
     }
 
@@ -33,5 +35,6 @@ public class SeatTypeMapper {
         seatType.setCode(dto.getCode());
         seatType.setDisplayName(dto.getDisplayName());
         seatType.setDescription(dto.getDescription());
+        seatType.setBasePrice(dto.getBasePrice());
     }
 }
