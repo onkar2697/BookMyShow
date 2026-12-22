@@ -6,7 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = "theatre-service")
+
+@FeignClient(
+        name = "theatre-service",
+        fallbackFactory = TheatreClientFallbackFactory.class
+)
 public interface TheatreClient {
 
     @GetMapping("/seats/screen/{screenId}")
