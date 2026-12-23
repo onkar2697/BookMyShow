@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+//Circuit breaker configuration
 @Component
 public class UserClientFallbackFactory
         implements FallbackFactory<UserClient> {
