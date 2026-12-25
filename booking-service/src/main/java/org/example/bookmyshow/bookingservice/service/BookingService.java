@@ -2,6 +2,7 @@
 package org.example.bookmyshow.bookingservice.service;
 
 import lombok.RequiredArgsConstructor;
+import org.example.bookmyshow.bookingservice.client.RetryableShowClient;
 import org.example.bookmyshow.bookingservice.client.ShowClient;
 import org.example.bookmyshow.bookingservice.client.TheatreClient;
 import org.example.bookmyshow.bookingservice.client.UserClient;
@@ -37,7 +38,7 @@ public class BookingService {
     private final BookingMapper bookingMapper;
     private final BookingSeatRepository bookingSeatRepository;
     private final SeatLockRepository seatLockRepository;
-    private final ShowClient showClient;
+    private final RetryableShowClient retryableShowClient;
     private final UserClient userClient;
     private final TheatreClient theatreClient;
 
@@ -178,7 +179,7 @@ public class BookingService {
         UserResponse user = userClient.getUserById(request.getUserId());
 
         // 3. Fetch show details
-        ShowResponse show = showClient.getShowById(request.getShowId());
+        ShowResponse show = retryableShowClient.getShowById(request.getShowId());
 
         if (!"SCHEDULED".equalsIgnoreCase(show.getStatus())) {
             throw new InvalidBookingRequestException(
