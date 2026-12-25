@@ -2,10 +2,7 @@
 package org.example.bookmyshow.bookingservice.service;
 
 import lombok.RequiredArgsConstructor;
-import org.example.bookmyshow.bookingservice.client.RetryableShowClient;
-import org.example.bookmyshow.bookingservice.client.ShowClient;
-import org.example.bookmyshow.bookingservice.client.TheatreClient;
-import org.example.bookmyshow.bookingservice.client.UserClient;
+import org.example.bookmyshow.bookingservice.client.*;
 import org.example.bookmyshow.bookingservice.dto.*;
 import org.example.bookmyshow.bookingservice.entity.Booking;
 import org.example.bookmyshow.bookingservice.entity.BookingSeat;
@@ -39,8 +36,8 @@ public class BookingService {
     private final BookingSeatRepository bookingSeatRepository;
     private final SeatLockRepository seatLockRepository;
     private final RetryableShowClient retryableShowClient;
-    private final UserClient userClient;
-    private final TheatreClient theatreClient;
+    private final RetryableUserClient retryableUserClient;
+    private final RetryableTheatreClient retryableTheatreClient;
 
     // Get booking by ID
     @Transactional(readOnly = true)
@@ -176,7 +173,8 @@ public class BookingService {
         validateDuplicateSeats(request.getSeatIds());
 
         // 2. Validate user
-        UserResponse user = userClient.getUserById(request.getUserId());
+        UserResponse user =
+                retryableUserClient.getUserById(request.getUserId());
 
         // 3. Fetch show details
         ShowResponse show = retryableShowClient.getShowById(request.getShowId());
@@ -328,7 +326,7 @@ public class BookingService {
 
         do {
             TheatreSeatPageResponse response =
-                    theatreClient.getSeatsByScreenId(screenId, page, 100);
+                    retryableTheatreClient.getSeatsByScreenId(screenId, page, 100);
 
             if (response == null || response.getContent() == null) {
                 throw new InvalidBookingRequestException(
