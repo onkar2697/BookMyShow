@@ -19,22 +19,30 @@ public class ShowClientFallbackFactory
     public ShowClient create(Throwable cause) {
 
         return new ShowClient() {
-
             @Override
             public ShowResponse getShowById(Long id) {
 
-                // Preserve the original 404 response
-                if (cause instanceof FeignException feignException
-                        && feignException.status() == 404) {
+                Throwable current = cause;
 
-                    throw new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Show not found with id: " + id,
-                            cause
-                    );
+                // Inspect the complete exception cause chain
+                while (current != null) {
+
+                    if (current instanceof FeignException feignException) {
+
+                        if (feignException.status() == 404) {
+                            throw new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Show not found with id: " + id,
+                                    cause
+                            );
+                        }
+
+                        break;
+                    }
+
+                    current = current.getCause();
                 }
 
-                // Other downstream failures
                 throw new ResponseStatusException(
                         HttpStatus.SERVICE_UNAVAILABLE,
                         "Show Service is temporarily unavailable",
