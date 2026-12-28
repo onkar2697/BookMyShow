@@ -35,7 +35,7 @@ public class BookingService {
     private final BookingMapper bookingMapper;
     private final BookingSeatRepository bookingSeatRepository;
     private final SeatLockRepository seatLockRepository;
-    private final RetryableShowClient retryableShowClient;
+    private final TimeLimitedShowClient timeLimitedShowClient;
     private final RetryableUserClient retryableUserClient;
     private final RetryableTheatreClient retryableTheatreClient;
 
@@ -177,7 +177,9 @@ public class BookingService {
                 retryableUserClient.getUserById(request.getUserId());
 
         // 3. Fetch show details
-        ShowResponse show = retryableShowClient.getShowById(request.getShowId());
+        ShowResponse show =  timeLimitedShowClient
+                .getShowById(request.getShowId())
+                .join();
 
         if (!"SCHEDULED".equalsIgnoreCase(show.getStatus())) {
             throw new InvalidBookingRequestException(
