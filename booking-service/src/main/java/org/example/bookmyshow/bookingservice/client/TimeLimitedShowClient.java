@@ -13,12 +13,16 @@ import java.util.concurrent.CompletableFuture;
 public class TimeLimitedShowClient {
 
     private final RetryableShowClient retryableShowClient;
+    private final BulkheadShowClient bulkheadShowClient;
 
     @TimeLimiter(name = "showServiceTimeLimiter")
     public CompletableFuture<ShowResponse> getShowById(Long id) {
 
+//        return CompletableFuture.supplyAsync(
+//                () -> retryableShowClient.getShowById(id)
+//        );
         return CompletableFuture.supplyAsync(
-                () -> retryableShowClient.getShowById(id)
+                () -> bulkheadShowClient.getShowById(id)
         );
     }
 }
