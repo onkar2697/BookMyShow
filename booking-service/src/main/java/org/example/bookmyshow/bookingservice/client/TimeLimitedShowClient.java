@@ -17,7 +17,7 @@ public class TimeLimitedShowClient {
 
     @TimeLimiter(name = "showServiceTimeLimiter")
     public CompletableFuture<ShowResponse> getShowById(Long id) {
-
+// for retryable show-
 //        return CompletableFuture.supplyAsync(
 //                () -> retryableShowClient.getShowById(id)
 //        );
