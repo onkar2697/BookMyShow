@@ -36,8 +36,10 @@ public class BookingService {
     private final BookingSeatRepository bookingSeatRepository;
     private final SeatLockRepository seatLockRepository;
     private final TimeLimitedShowClient timeLimitedShowClient;
-    private final RetryableUserClient retryableUserClient;
-    private final RetryableTheatreClient retryableTheatreClient;
+    private final TimeLimitedUserClient timeLimitedUserClient;
+    private final TimeLimitedTheatreClient timeLimitedTheatreClient;
+//    private final RetryableUserClient retryableUserClient;
+//    private final RetryableTheatreClient retryableTheatreClient;
 
     // Get booking by ID
     @Transactional(readOnly = true)
@@ -173,8 +175,12 @@ public class BookingService {
         validateDuplicateSeats(request.getSeatIds());
 
         // 2. Validate user
-        UserResponse user =
-                retryableUserClient.getUserById(request.getUserId());
+//        UserResponse user =
+//                retryableUserClient.getUserById(request.getUserId());
+
+        UserResponse user = timeLimitedUserClient
+                .getUserById(request.getUserId())
+                .join();
 
         // 3. Fetch show details
         ShowResponse show =  timeLimitedShowClient
@@ -327,8 +333,12 @@ public class BookingService {
         int totalPages;
 
         do {
-            TheatreSeatPageResponse response =
-                    retryableTheatreClient.getSeatsByScreenId(screenId, page, 100);
+//            TheatreSeatPageResponse response =
+//                    retryableTheatreClient.getSeatsByScreenId(screenId, page, 100);
+
+            TheatreSeatPageResponse response = timeLimitedTheatreClient
+                    .getSeatsByScreenId(screenId, page, 100)
+                    .join();
 
             if (response == null || response.getContent() == null) {
                 throw new InvalidBookingRequestException(
