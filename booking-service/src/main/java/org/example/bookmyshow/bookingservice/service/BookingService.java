@@ -336,6 +336,7 @@ public class BookingService {
 //            TheatreSeatPageResponse response =
 //                    retryableTheatreClient.getSeatsByScreenId(screenId, page, 100);
 
+            //time annd rate limit
             TheatreSeatPageResponse response = timeLimitedTheatreClient
                     .getSeatsByScreenId(screenId, page, 100)
                     .join();
