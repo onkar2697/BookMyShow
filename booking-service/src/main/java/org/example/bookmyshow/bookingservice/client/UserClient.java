@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 
+//Get user details
 @FeignClient(
         name = "user-service",
         fallbackFactory = UserClientFallbackFactory.class

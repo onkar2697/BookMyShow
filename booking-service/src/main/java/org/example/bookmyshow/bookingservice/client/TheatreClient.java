@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
+//Get theatre details
 @FeignClient(
         name = "theatre-service",
         fallbackFactory = TheatreClientFallbackFactory.class
